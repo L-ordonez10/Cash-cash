@@ -39,11 +39,14 @@ export function Header() {
           >
             Requisitos
           </Link>
+
+          {/* Botón que lleva a #contacto (desktop) */}
           <Button
+            asChild
             variant="outline"
             className="text-[18px] lg:text-[20px] rounded-[13px] bg-[#99C137] border-[#99C137] text-[#363735] hover:bg-[#92b835] py-5 px-6"
           >
-            Contáctanos
+            <Link href="#contacto">Contáctanos</Link>
           </Button>
         </nav>
 
@@ -82,12 +85,15 @@ export function Header() {
             >
               Requisitos
             </Link>
+
+            {/* Botón que lleva a #contacto (mobile/tablet) */}
             <Button
+              asChild
               variant="outline"
-              className="mt-2 w-full rounded-full bg-[#99C137] border-[#99C137] text-[#363735] hover:bg-[#92b835]"
+              className="mt-2 w-full rounded-full bg-[#99C137] border-[#99C137] text-[#363735] hover:bg-[#92b835] py-3"
               onClick={closeMenu}
             >
-              Contáctanos
+              <Link href="#contacto">Contáctanos</Link>
             </Button>
           </nav>
         </div>

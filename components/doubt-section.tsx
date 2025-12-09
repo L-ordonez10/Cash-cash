@@ -1,5 +1,6 @@
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
+import Link from "next/link"
 
 export function DoubtSection() {
   return (
@@ -21,28 +22,41 @@ export function DoubtSection() {
           {/* BOTONES */}
           <div className="flex flex-col items-center md:items-start gap-4">
 
-            {/* BOTÓN WHATSAPP */}
-            <Button className="w-full md:w-[320px] bg-[#27D045] hover:bg-[#22b73a] text-white rounded px-8 py-6 text-[18px] font-semibold flex items-center justify-start gap-3 shadow-md">
-              <Image
-                src="/iconos/Vector.svg"
-                alt="WhatsApp"
-                width={26}
-                height={26}
-              />
-              Contactar por WhatsApp
+            <Button
+              asChild
+              className="w-full md:w-[320px] bg-[#27D045] hover:bg-[#22b73a] text-white rounded px-8 py-6 text-[18px] font-semibold flex items-center justify-start gap-3 shadow-md"
+            >
+              <Link
+                href="https://wa.me/50222274549?text=Hola,%20me%20puedes%20brindar%20más%20información%20sobre%20los%20requisitos"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Image
+                  src="/iconos/Vector.svg"
+                  alt="WhatsApp"
+                  width={26}
+                  height={26}
+                  className="mr-2"
+                />
+                Contactar por WhatsApp
+              </Link>
             </Button>
 
             {/* BOTÓN LLAMADA */}
-            <Button className="w-full md:w-[320px] bg-[#F97316] hover:bg-[#e26512] text-white rounded px-8 py-6 text-[18px] font-semibold flex items-center justify-start gap-3 shadow-md">
-              <Image
-                src="/iconos/tel.svg"
-                alt="Llamar"
-                width={26}
-                height={26}
-              />
-              Llamar ahora
+            <Button
+              asChild
+              className="w-full md:w-[320px] bg-[#F97316] hover:bg-[#e26512] text-white rounded px-8 py-6 text-[18px] font-semibold flex items-center justify-start gap-3 shadow-md"
+            >
+              <Link href="tel:+50222274546">
+                <Image
+                  src="/iconos/tel.svg"
+                  alt="Llamar"
+                  width={26}
+                  height={26}
+                />
+                Llamar ahora
+              </Link>
             </Button>
-
 
 
           </div>

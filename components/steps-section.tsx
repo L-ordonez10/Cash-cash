@@ -25,10 +25,30 @@ export function StepsSection() {
   return (
     <section
       id="como-funciona"
-      className="relative py-16 mb-2 mt-12  h-[460px] bg-white"
+      className="
+        relative 
+        bg-white 
+        pt-4         /* MUCHÍSIMO MENOS ESPACIO EN MÓVIL */
+        pb-10 
+        md:pt-16 
+        md:pb-24 
+        lg:pt-20 
+        lg:pb-28
+      "
     >
-      {/* 🔵 Onda azul pegada al fondo (encima del fondo gris) */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[510px] z-0">
+      {/* 🔵 Fondo azul — SOLO EN DESKTOP */}
+      <div className="
+        pointer-events-none 
+        absolute 
+        inset-x-0 
+        bottom-0 
+        h-[260px] 
+        hidden         /* OCULTO EN MOVIL */
+        md:block       /* VISIBLE DESDE md PARA ARRIBA */
+        md:h-[340px] 
+        lg:h-[420px] 
+        z-0
+      ">
         <Image
           src="/imagenes/Maskgroup.webp"
           alt="Fondo cómo funciona"
@@ -40,27 +60,26 @@ export function StepsSection() {
 
       {/* CONTENIDO */}
       <div className="container mx-auto px-4 relative z-10">
-        <div className="flex flex-wrap justify-center gap-8">
+        <div className="grid gap-6 md:gap-8 md:grid-cols-3">
           {steps.map((step, index) => (
             <div
               key={index}
               className="
                 bg-[#EDEDED]
-                rounded-2xl 
-                shadow-lg 
-                p-8 
-                flex-1 
-                min-w-[350px] 
-                max-w-[550px] 
-                flex 
-                items-center 
-                gap-6 
-                hover:shadow-xl 
+                rounded-2xl
+                shadow-lg
+                p-5 
+                md:p-8
+                flex
+                items-start
+                gap-4 
+                md:gap-6
+                hover:shadow-xl
                 transition-shadow
               "
             >
               {/* ICONO */}
-              <div className="w-[150px] flex items-center justify-center">
+              <div className="w-14 md:w-[150px] flex items-center justify-center shrink-0">
                 <Image
                   src={step.icon}
                   alt={step.title}
@@ -72,10 +91,10 @@ export function StepsSection() {
 
               {/* TEXTO */}
               <div className="text-left">
-                <h3 className="text-[20px] md:text-[26px] lg:text-[30px] font-bold text-[#363735] mb-2 leading-none">
+                <h3 className="text-[18px] md:text-[22px] lg:text-[26px] font-bold text-[#363735] mb-2 leading-tight">
                   {step.title}
                 </h3>
-                <p className="text-[15px] text-[#4A4A4A] leading-snug">
+                <p className="text-[14px] md:text-[15px] lg:text-[16px] text-[#4A4A4A] leading-snug">
                   {step.description}
                 </p>
               </div>
