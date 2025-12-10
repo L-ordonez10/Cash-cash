@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Menu, X } from "lucide-react"
@@ -8,6 +8,11 @@ import { Button } from "@/components/ui/button"
 
 export function Header() {
   const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const closeMenu = () => setOpen(false)
 
@@ -16,7 +21,14 @@ export function Header() {
       <div className="container mx-auto px-4 py-8 flex items-center justify-between">
         {/* LOGO */}
         <Link href="/" className="flex items-center gap-2" onClick={closeMenu}>
-          <Image src="/iconos/LOGOColor.svg" alt="Logo" width={220} height={60} />
+          <Image 
+            src="/iconos/LOGOColor.svg" 
+            alt="Logo" 
+            width={220} 
+            height={60}
+            priority
+            unoptimized
+          />
         </Link>
 
         {/* NAV DESKTOP (solo en pantallas grandes) */}
@@ -55,13 +67,15 @@ export function Header() {
           className="lg:hidden inline-flex items-center justify-center p-2 rounded-md border border-border"
           onClick={() => setOpen((prev) => !prev)}
           aria-label="Abrir menú"
+          suppressHydrationWarning
         >
-          {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {mounted && (open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />)}
+          {!mounted && <Menu className="w-6 h-6" />}
         </button>
       </div>
 
       {/* NAV MOBILE + TABLET */}
-      {open && (
+      {mounted && open && (
         <div className="lg:hidden border-t border-border bg-background">
           <nav className="container mx-auto px-4 py-3 flex flex-col gap-3">
             <Link

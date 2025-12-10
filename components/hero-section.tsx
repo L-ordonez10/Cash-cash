@@ -9,18 +9,18 @@ export function HeroSection() {
       className="relative w-full overflow-hidden"
     >
       {/* IMAGEN DE FONDO */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 max-[420px]:w-[230%] max-[420px]:ml-[-120%] min-[420px]:max-sm:w-[180%]  min-[420px]:max-sm:ml-[-70%]">
         <Image
           src="/imagenes/banner.webp"
           alt="Préstamos por tu vehículo"
           fill
           priority
-          className="object-cover"
+          className="object-cover max-sm:object-fill"
         />
       </div>
 
       {/* OVERLAY OSCURO */}
-      <div className="absolute inset-0 bg-black/40 z-10" />
+      <div className="absolute inset-0 bg-black/40 max-sm:bg-black/50 z-10" />
 
       {/* CONTENIDO */}
       <div className="relative z-20">

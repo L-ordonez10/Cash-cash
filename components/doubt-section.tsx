@@ -6,11 +6,11 @@ export function DoubtSection() {
   return (
     <section className="py-16 bg-[#EDEDED]">
       <div className="container mx-auto px-4">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-10 max-w-6xl mx-auto">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-10  max-sm:gap-4 max-w-6xl mx-auto">
 
           {/* TEXTOS */}
-          <div className="text-center md:text-left">
-            <h2 className="text-[30px] md:text-[35px] lg:text-[65px] font-extrabold text-[#143B4D] leading-none mb-3">
+          <div className="text-center max-sm:text-left">
+            <h2 className="text-[30px] md:text-[35px] lg:text-[65px] font-extrabold text-[#143B4D] leading-none mb-3 max-sm:mb-1">
               ¿Tienes dudas sobre<br />los requisitos?
             </h2>
             <p className="text-[#363735] text-[16px] md:text-[26px] lg:text-[30px]">

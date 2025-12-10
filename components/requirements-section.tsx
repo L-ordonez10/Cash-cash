@@ -6,12 +6,12 @@ export function RequirementsSection() {
     <section id="requisitos" className="bg-white pt-12 pb-16 md:pt-16 md:pb-20 lg:pt-20 lg:pb-24">
       <div className="container mx-auto px-4">
         {/* TÍTULO */}
-        <h2 className="text-[40px] md:text-[60px] lg:text-[82px] font-bold text-center text-[#00AEEF] mb-4">
+        <h2 className="text-[40px] max-sm:text-left md:text-[60px] lg:text-[82px] font-bold text-center text-[#00AEEF] mb-4">
           Requisitos
         </h2>
 
         {/* TEXTO DESCRIPTIVO */}
-        <p className="text-center text-[#143B4D] text-[14px] md:text-[16px] lg:text-[20px] max-w-4xl mx-auto mb-10 md:mb-12">
+        <p className="max-sm:text-left text-center text-[#143B4D] text-[14px] md:text-[16px] lg:text-[20px] max-w-4xl mx-auto mb-10 md:mb-12">
           Consulta los documentos y requisitos necesarios para solicitar tu préstamo.
           <br />
           Los requisitos varían según si eres persona individual o jurídica.
@@ -20,7 +20,7 @@ export function RequirementsSection() {
         {/* ---------- PERSONA INDIVIDUAL ---------- */}
         <div className="grid md:grid-cols-3 gap-8 items-start max-w-6xl mx-auto mb-10">
           {/* Columna izquierda: imagen + texto + botón */}
-          <div className="text-center">
+          <div className="text-center max-sm:text-left">
             <div className="relative w-32 h-32 md:w-40 md:h-40 mx-auto mb-4">
               <Image
                 src="/imagenes/52.png"
@@ -116,7 +116,7 @@ export function RequirementsSection() {
                   <span>Patente de comercio</span>
                 </li>
                 <li className="flex gap-2">
-                  <span className="text-[#00AEEF]">•</span>
+                  <span className="text-[#143B4D]">•</span>
                   <span>Patente de sociedad</span>
                 </li>
               </ul>

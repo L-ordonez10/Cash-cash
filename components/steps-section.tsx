@@ -73,13 +73,14 @@ export function StepsSection() {
                 flex
                 items-start
                 gap-4 
+                min-md:max-lg:flex-col
                 md:gap-6
                 hover:shadow-xl
                 transition-shadow
               "
             >
               {/* ICONO */}
-              <div className="w-14 md:w-[150px] flex items-center justify-center shrink-0">
+              <div className="w-14 md:max-w-[150px] xl:w-[150px] flex items-center justify-center shrink-0">
                 <Image
                   src={step.icon}
                   alt={step.title}
