@@ -74,7 +74,7 @@ export function RequirementsSection() {
         {/* ---------- PERSONA JURÍDICA ---------- */}
         <div className="grid md:grid-cols-3 gap-8 items-start max-w-6xl mx-auto">
           {/* Columna izquierda: imagen + texto + botón */}
-          <div className="text-center">
+          <div className="text-center max-sm:text-left">
             <div className="relative w-32 h-32 md:w-40 md:h-40 mx-auto mb-4">
               <Image
                 src="/imagenes/pngegg.png"
