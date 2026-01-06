@@ -2,151 +2,130 @@
 
 import type React from "react"
 import { useState } from "react"
-import { useForm } from "react-hook-form"
+import Image from "next/image"
+import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import Image from "next/image"
-import Link from "next/link"
-import { submitToHubSpot } from "@api/apiHS";
-import { Provider, Viewport,Action,Root, Title, Description } from "@radix-ui/react-toast";
-import Swal from "sweetalert2";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+
+/* HUBSPOT CONFIG */
+const HUBSPOT_PORTAL_ID = "50779749"
+const HUBSPOT_FORM_ID = "58aca40d-ef72-4dc5-aee6-cbea2e274259"
 
 export function ContactSection() {
-  interface FormData {
-    firstname: string
-    phone: string
-    email?: string
-    message?: string
-    tipo_vehiculo?: string
-  }
+  const [vehicleType, setVehicleType] = useState<string>("")
+  const [submitting, setSubmitting] = useState(false)
 
-  const [vehicleType, setVehicleType] = useState<string | undefined>()
-  const [submitting, setSubmitting] = useState(false);
-  const { handleSubmit } = useForm<FormData>();
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (submitting) return
+    const form = e.currentTarget
+    const formData = new FormData(e.currentTarget)
 
-  const sanitizerInput= (value: string, id: string) => {
-    switch (id) {
-      case "phone":
-        value = value.replace(/[^0-9+\-\s()]/g, "");
-        break;
-      case "message":
-        value = value.replace(/[^&._,a-zA-ZÀ-ÿ\s]/g, "");
-        break;
-      case "firstname":
-        value = value.replace(/[^a-zA-ZÀ-ÿ\s]/g, "");
-        break;
-      case "email":
-        value = value.replace(/[^a-zA-Z0-9@._\-+]/g, "");
-        break;
-      case "tipo_vehiculo":
-        // No sanitization needed for select
-        break;
-      default:
-        break;
-    }
-    return value;
-  }
-
-  const onSubmit = async (data: FormData) => {
-    const form = document.getElementById("contact-form") as HTMLFormElement;
-    const formData = new FormData(form);
-    const body = Object.fromEntries(formData.entries());
-            
-    const nombre = (formData.get("firstname") || "").toString().trim();
-    const telefono = (formData.get("phone") || "").toString().trim();
-    const email = (formData.get("email") || "").toString().trim();
-    const mensaje = (formData.get("message") || "").toString().trim();
-    const tipo_vehiculo = (formData.get("tipo_vehiculo") || "").toString().trim();
+    const nombre = String(formData.get("nombre") || "").trim()
+    const telefono = String(formData.get("telefono") || "").trim()
+    const email = String(formData.get("email") || "").trim()
+    const mensaje = String(formData.get("mensaje") || "").trim()
 
     if (!nombre || !telefono) {
-      Swal.fire({
-        icon: 'error',
-        title: '¡Error al enviar el formulario!',
-        text: 'Por favor, completa al menos los campos de nombre y teléfono.',
-        showConfirmButton: true
-      });
-      return;
+      alert("Por favor completa al menos tu nombre y teléfono.")
+      return
     }
-    
-    const response = await submitToHubSpot(body, { pageUri: "https://www.cashcash.com.gt/#contacto", pageName: "Contacto - Cash Cash" });
 
     setSubmitting(true)
 
-    // 👉 Aquí se dispara el evento para Google Tag Manager / Google Ads (sin backend)
-    if (typeof window !== "undefined") {
-      ;(window as any).dataLayer = (window as any).dataLayer || []
-      ;(window as any).dataLayer.push({
-        event: "cashcash_form_submit", // nombre que usa tu trigger en GTM
-        formName: "contacto_cashcash",
-        nombre,
-        telefono,
-        email,
-        vehiculo: vehicleType || tipo_vehiculo ||"" ,
-        mensaje,
-      })
-    }
+    try {
+      const hutk =
+        document.cookie
+          .split("; ")
+          .find((c) => c.startsWith("hubspotutk="))
+          ?.split("=")[1] || ""
 
-    if(response.status == 200){
-      form.reset();    
-      Swal.fire({
-        icon: 'success',
-        title: '¡Tu solicitud fue enviada correctamente!',
-        text: 'Pronto nos pondremos en contacto contigo.',
-        showConfirmButton: true
-      });
-      setVehicleType(undefined)
-      setSubmitting(false);
+      /* ================================
+         BUILD FIELDS (NO EMPTY VALUES)
+      ================================ */
+      const fields: { name: string; value: string }[] = [
+        { name: "firstname", value: nombre },
+        { name: "phone", value: telefono },
+      ]
+
+      if (email) {
+        fields.push({ name: "email", value: email })
+      }
+
+      if (vehicleType) {
+        fields.push({ name: "tipo_de_vehiculo", value: vehicleType })
+      }
+
+      if (mensaje) {
+        fields.push({ name: "mensaje_del_cliente", value: mensaje })
+      }
+
+      const payload = {
+        fields,
+        context: {
+          pageUri: window.location.href,
+          pageName: "CashCash - Contacto",
+          ...(hutk ? { hutk } : {}),
+        },
+      }
+
+      const res = await fetch(
+        `https://api.hsforms.com/submissions/v3/integration/submit/${HUBSPOT_PORTAL_ID}/${HUBSPOT_FORM_ID}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      )
+
+      if (!res.ok) {
+        const err = await res.text()
+        console.error("HubSpot error:", err)
+        alert("No se pudo enviar el formulario.")
+        return
+      }
+
+      /* ================================
+         GTM EVENT (SAFE)
+      ================================ */
+      if (typeof window !== "undefined" && window.dataLayer) {
+        window.dataLayer.push({
+          event: "cashcash_form_submit",
+          formName: "contacto_cashcash",
+          nombre,
+          telefono,
+          email,
+          vehiculo: vehicleType,
+          mensaje,
+        })
+      }
+
+      alert("¡Tu solicitud fue enviada correctamente!")
+      form.reset()
+      setVehicleType("")
+    } catch (error) {
+      console.error(error)
+      alert("Error enviando el formulario.")
+    } finally {
+      setSubmitting(false)
     }
-  };
-  const onHandleInput = (e: React.FormEvent<HTMLFormElement>) => {
-    const target = e.target as HTMLInputElement;
-    target.value = sanitizerInput(target.value, target.id);
   }
-
-  // const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-  //   e.preventDefault()
-  //   const form = e.currentTarget
-  //   const formData = new FormData(form)
-
-  //   const nombre = (formData.get("nombre") || "").toString().trim()
-  //   const telefono = (formData.get("telefono") || "").toString().trim()
-  //   const email = (formData.get("email") || "").toString().trim()
-  //   const mensaje = (formData.get("mensaje") || "").toString().trim()
-
-
-  //   setSubmitting(true)
-
-  //   // 👉 Aquí se dispara el evento para Google Tag Manager / Google Ads (sin backend)
-  //   if (typeof window !== "undefined") {
-  //     ;(window as any).dataLayer = (window as any).dataLayer || []
-  //     ;(window as any).dataLayer.push({
-  //       event: "cashcash_form_submit", // nombre que usa tu trigger en GTM
-  //       formName: "contacto_cashcash",
-  //       nombre,
-  //       telefono,
-  //       email,
-  //       vehiculo: vehicleType || "",
-  //       mensaje,
-  //     })
-  //   }
-
-  //   alert("¡Tu solicitud fue enviada correctamente! Pronto nos pondremos en contacto contigo.")
-
-  //   form.reset()
-  //   setVehicleType(undefined)
-  //   setSubmitting(false)
-  // }
-	const [open, setOpen] = useState(false);
 
   return (
     <section className="pt-20 pb-20 bg-[#FF6C00]" id="contacto">
       <div className="container mx-auto px-4">
         <div className="grid md:grid-cols-2 gap-12 max-w-6xl mx-auto">
-          {/* LEFT SIDE */}
+          {/* LEFT SIDE (CARDS) */}
           <div className="text-white">
             <h2 className="text-3xl md:text-[45px] lg:text-[70px] font-bold mb-4 leading-tight">
               ¿Necesitas
@@ -159,12 +138,11 @@ export function ContactSection() {
               Nuestro equipo responde en menos de una hora.
             </p>
 
-            {/* CONTACT BOXES */}
             <div className="space-y-4">
               {/* Caja 1 */}
               <Link
                 href="tel:+50222274546"
-                className="flex items-center gap-4 bg-[#EFEFEF] rounded-xl p-4 max-sm:p-2 cursor-pointer hover:bg-[#e2e2e2] transition"
+                className="flex items-center gap-4 bg-[#EFEFEF] rounded-xl p-4 cursor-pointer hover:bg-[#e2e2e2] transition"
               >
                 <div className="w-10 h-10 rounded-full flex items-center justify-center">
                   <Image src="/iconos/telefono.svg" alt="Teléfono" width={24} height={24} />
@@ -181,7 +159,7 @@ export function ContactSection() {
                 href="https://wa.me/50222274549?text=Hola,%20me%20puedes%20brindar%20más%20información%20sobre%20los%20requisitos"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-4 bg-[#EFEFEF] rounded-xl p-4 max-sm:p-2 cursor-pointer hover:bg-[#e2e2e2] transition"
+                className="flex items-center gap-4 bg-[#EFEFEF] rounded-xl p-4 cursor-pointer hover:bg-[#e2e2e2] transition"
               >
                 <div className="w-10 h-10 rounded-full flex items-center justify-center">
                   <Image src="/iconos/whatsapp.svg" alt="WhatsApp" width={24} height={24} />
@@ -196,7 +174,7 @@ export function ContactSection() {
               {/* Caja 3 – Email */}
               <Link
                 href="mailto:ventas@cashcash.com.gt"
-                className="flex items-center gap-4 bg-[#EFEFEF] rounded-xl p-4  max-sm:p-2 cursor-pointer hover:bg-[#e2e2e2] transition"
+                className="flex items-center gap-4 bg-[#EFEFEF] rounded-xl p-4 cursor-pointer hover:bg-[#e2e2e2] transition"
               >
                 <div className="w-10 h-10 rounded-full flex items-center justify-center">
                   <Image src="/iconos/icon.svg" alt="Email" width={24} height={24} />
@@ -212,7 +190,7 @@ export function ContactSection() {
                 href="https://waze.com/ul?q=Calzada%20Atanasio%20Tzul%2019-97%20Zona%2012%20El%20Cortijo%20Guatemala"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-4 bg-[#EFEFEF] rounded-xl p-4 max-sm:p-2 cursor-pointer hover:bg-[#e2e2e2] transition"
+                className="flex items-center gap-4 bg-[#EFEFEF] rounded-xl p-4 cursor-pointer hover:bg-[#e2e2e2] transition"
               >
                 <div className="w-10 h-10 rounded-full flex items-center justify-center">
                   <Image src="/iconos/iconubi.svg" alt="Ubicación" width={24} height={24} />
@@ -226,48 +204,34 @@ export function ContactSection() {
             </div>
           </div>
 
-          {/* RIGHT SIDE - FORM */}
+          {/* RIGHT SIDE - FORM (DISEÑO IGUAL) */}
           <div className="bg-background rounded-2xl p-8 shadow-xl">
-            <form className="space-y-8" onSubmit={handleSubmit(onSubmit)} onInput={onHandleInput} id="contact-form">
+            <form className="space-y-8" onSubmit={handleSubmit}>
               <div>
-                <Label htmlFor="firstname" className="text-foreground mb-2 md:text-[18px] lg:text-[20px]">
-                  Nombre completo *
-                </Label>
-                <Input id="firstname" name="firstname" placeholder="Tu nombre" className="mt-1" required />
+                <Label htmlFor="nombre">Nombre completo *</Label>
+                <Input id="nombre" name="nombre" required />
               </div>
 
               <div>
-                <Label htmlFor="phone" className="text-foreground mb-2 md:text-[18px] lg:text-[20px]">
-                  Teléfono *
-                </Label>
-                <Input
-                  id="phone"
-                  name="phone"
-                  placeholder="+ 502 5XXX-XXXX"
-                  className="mt-1"
-                  required
-
-                />
+                <Label htmlFor="telefono">Teléfono *</Label>
+                <Input id="telefono" name="telefono" required />
               </div>
 
               <div>
-                <Label htmlFor="email" className="text-foreground mb-2 md:text-[18px] lg:text-[20px]">
-                  Email
-                </Label>
-                <Input id="email" name="email" type="email" placeholder="tu@email.com" className="mt-1" />
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" name="email" type="email" />
               </div>
 
               <div>
-                <Label htmlFor="vehiculo" className="text-foreground mb-3 md:text-[18px] lg:text-[20px]">
-                  Tipo de vehículo
-                </Label>
-                <Select onValueChange={setVehicleType} name="tipo_vehiculo">
-                  <SelectTrigger className="mt-1">
+                <Label>Tipo de vehículo</Label>
+                <Select value={vehicleType} onValueChange={setVehicleType}>
+                  <SelectTrigger>
                     <SelectValue placeholder="Selecciona..." />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Sedan">Sedán</SelectItem>
-                    <SelectItem value="Suv">SUV</SelectItem>
+                    {/* 🔥 VALORES EXACTOS A HUBSPOT */}
+                    <SelectItem value="Sedán">Sedán</SelectItem>
+                    <SelectItem value="SUV">SUV</SelectItem>
                     <SelectItem value="Pickup">Pickup</SelectItem>
                     <SelectItem value="Van">Van</SelectItem>
                     <SelectItem value="Otro">Otro</SelectItem>
@@ -276,21 +240,14 @@ export function ContactSection() {
               </div>
 
               <div>
-                <Label htmlFor="message" className="text-foreground mb-3 md:text-[18px] lg:text-[20px]">
-                  Mensaje
-                </Label>
-                <Textarea
-                  id="message"
-                  name="message"
-                  placeholder="Cuéntanos más sobre tu situación..."
-                  className="mt-1 h-30"
-                />
+                <Label htmlFor="mensaje">Mensaje</Label>
+                <Textarea id="mensaje" name="mensaje" />
               </div>
 
               <Button
                 type="submit"
-                className="w-full bg-[#1A9CD9] hover:bg-[#EA580C] text-white rounded py-6 text-[20px] font-semibold mt-3"
                 disabled={submitting}
+                className="w-full bg-[#1A9CD9] text-white py-6 text-lg"
               >
                 {submitting ? "Enviando..." : "Enviar Solicitud"}
               </Button>

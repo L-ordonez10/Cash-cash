@@ -4,7 +4,7 @@ import { Poppins } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import Script from "next/script"
 import "./globals.css"
-import Head from "next/head"
+
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -14,7 +14,7 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cashcash.com.gt"),
-  authors:[{ name: "Bold GT" }],
+  authors: [{ name: "Bold GT" }],
   title: {
     default: "Préstamos por tu vehículo en Guatemala | Cash Cash",
     template: "%s | Cash Cash",
@@ -78,7 +78,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={poppins.variable}>
-      <Head>
+      <body className="font-sans antialiased">
         <meta name="google-site-verification" content="0bttB-k6E07YCy4idEW6A8nwsGvmpL-NgsDXwD99664" />
         {/* Google Tag Manager */}
         <Script id="gtm-init" strategy="afterInteractive">
@@ -93,7 +93,7 @@ export default function RootLayout({
             })(window,document,'script','dataLayer','GTM-N97B6DBB');
           `}
         </Script>
-        
+
         <script type="application/ld+json">
           {`{
             "@context": "https://schema.org",
@@ -120,22 +120,20 @@ export default function RootLayout({
             }
           }`}
         </script>
-      </Head>
-      <body className="font-sans antialiased">
 
-          {/* Google Analytics (GA4) */}
-          <Script
-            src="https://www.googletagmanager.com/gtag/js?id=G-SNLZFM0LBB"
-            strategy="afterInteractive"
-          />
-          <Script id="ga-init" strategy="afterInteractive">
-            {`
+        {/* Google Analytics (GA4) */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-SNLZFM0LBB"
+          strategy="afterInteractive"
+        />
+        <Script id="ga-init" strategy="afterInteractive">
+          {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
               gtag('config', 'G-SNLZFM0LBB');
             `}
-          </Script>
+        </Script>
 
         {/* GTM noscript */}
         <noscript>
